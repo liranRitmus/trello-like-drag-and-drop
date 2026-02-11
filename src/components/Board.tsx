@@ -119,6 +119,42 @@ export function Board({ board, onBoardChange }: BoardProps) {
     onBoardChange(newBoard)
   }
 
+  const handleAddCard = (columnId: string, title: string, description?: string) => {
+    const newCardId = crypto.randomUUID()
+    const newCard: CardType = {
+      id: newCardId,
+      title,
+      description,
+    }
+
+    const newBoard: BoardType = {
+      ...board,
+      cards: { ...board.cards, [newCardId]: newCard },
+      columns: board.columns.map((col) =>
+        col.id === columnId
+          ? { ...col, cardIds: [...col.cardIds, newCardId] }
+          : col
+      ),
+    }
+
+    onBoardChange(newBoard)
+  }
+
+  const handleDeleteCard = (cardId: string) => {
+    const newBoard: BoardType = {
+      ...board,
+      cards: Object.fromEntries(
+        Object.entries(board.cards).filter(([id]) => id !== cardId)
+      ),
+      columns: board.columns.map((col) => ({
+        ...col,
+        cardIds: col.cardIds.filter((id) => id !== cardId),
+      })),
+    }
+
+    onBoardChange(newBoard)
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -134,7 +170,13 @@ export function Board({ board, onBoardChange }: BoardProps) {
         <main className="flex-1 overflow-x-auto p-6">
           <div className="flex gap-6 h-fit">
             {board.columns.map((column) => (
-              <Column key={column.id} column={column} cards={board.cards} />
+              <Column
+                key={column.id}
+                column={column}
+                cards={board.cards}
+                onAddCard={handleAddCard}
+                onDeleteCard={handleDeleteCard}
+              />
             ))}
           </div>
         </main>
