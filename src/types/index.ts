@@ -14,3 +14,5 @@ export interface Board {
   columns: Column[]
   cards: Record<string, Card>
 }
+
+export type ColumnAccent = 'todo' | 'progress' | 'done'
